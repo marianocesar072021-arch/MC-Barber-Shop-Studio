@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Barber Pro - Gestión Integral</title>
+    <style>
+        :root {
+            --bg-color: #121214;
+            --card-bg: #1a1a1e;
+            --accent: #d4af37;
+            --accent-green: #28a745;
+            --text: #ffffff;
+            --text-muted: #a0a0a5;
+            --border: #2a2a30;
+            --alert: #dc3545;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text);
+            margin: 0;
+            padding: 20px;
+        }
+
+        .container { max-width: 1300px; margin: 0 auto; }
+
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+            border-bottom: 2px solid var(--accent);
+            padding-bottom: 20px;
+        }
+
+        h1 { color: var(--accent); margin: 0; font-size: 2.5rem; }
+
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 30px;
+        }
+
+        @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
+
+        .panel {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 20px;
+            height: fit-content;
+        }
+
+        h2 { color: var(--accent); margin-top: 0; border-bottom: 1px solid var(--border); padding-bottom: 10px; font-size: 1.4rem; }
+
+        .form-group { margin-bottom: 15px; }
+
+        label { display: block; margin-bottom: 5px; color: var(--text-muted); font-size: 0.9rem; }
+
+        input, textarea, select {
+            width: 100%;
+            padding: 10px;
+            background: var(--bg-color);
+            border: 1px solid var(--border);
+            color: var(--text);
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+
+        input:focus, textarea:focus, select:focus { border-color: var(--accent); outline: none; }
+
+        .row-inputs { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+        button {
+            background: var(--accent);
+            color: #000;
+            border: none;
+            padding: 12px 20px;
+            font-weight: bold;
+            border-radius: 4px;
+            cursor: pointer;
+            width: 100%;
+            transition: opacity 0.2s;
+        }
+
+        button:hover { opacity: 0.9; }
+
+        .search-bar { margin-bottom: 20px; font-size: 1.1rem; padding: 15px; }
+
+        .client-list { display: flex; flex-direction: column; gap: 20px; }
+
+        .client-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 25px;
+        }
+
+        .client-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 15px;
+            margin-bottom: 15px;
+        }
+
+        .client-name { font-size: 1.4rem; font-weight: bold; color: var(--accent); }
+        .client-phone { color: var(--text-muted); font-size: 0.95rem; margin-top: 3px; }
+
+        /* Etiquetas de Citas */
+        .appointment-tag {
+            background: #2a2a30;
+            padding: 6px 12px;
+            border-radius: 4px;
+            font-size: 0.85rem;
+            margin-top: 8px;
+            display: inline-block;
+        }
+        .appointment-tag.today {
+            background: var(--alert);
+            color: white;
+            font-weight: bold;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.7; }
+            100% { opacity: 1; }
+        }
+
+        .history-title { font-size: 1.1rem; color: var(--text); margin: 20px 0 10px 0; font-weight: bold; }
+
+        .history-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+            gap: 15px;
+        }
+
+        .history-item {
+            background: var(--bg-color);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 10px;
+            font-size: 0.85rem;
+        }
+
+        .history-item img {
+            width: 100%;
+            height: 120px;
+            object-fit: cover;
+            border-radius: 4px;
+            margin-bottom: 8px;
+            background: #222;
+        }
+
+        .service-date { color: var(--accent); font-weight: bold; margin-bottom: 4px; }
+        .service-desc { color: var(--text); min-height: 35px; }
+        .service-product { 
+            margin-top: 8px; 
+            padding-top: 6px; 
+            border-top: 1px dashed var(--border); 
+            color: var(--accent-green);
+            font-size: 0.8rem;
+        }
+
+        .btn-add-service {
+            background: transparent;
+            border: 1px solid var(--accent);
+            color: var(--accent);
+            padding: 8px 15px;
+            font-size: 0.9rem;
+            width: auto;
+        }
+        .btn-add-service:hover { background: var(--accent); color: #000; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>BARBER SHOP PRO</h1>
+        <p style="color: var(--text-muted); margin: 5px 0 0 0;">Cartera de Clientes • Historial Visual • Ventas • Citas</p>
+    </header>
+
+    <div class="grid">
+        <!-- PANEL IZQUIERDO: FORMULARIOS -->
+        <div class="panel">
+            <!-- REGISTRO CLIENTE -->
+            <div id="form-cliente-section">
+                <h2>Registrar Nuevo Cliente</h2>
+                <form id="form-cliente">
+                    <div class="form-group">
+                        <label>Nombre Completo</label>
+                        <input type="text" id="cli-nombre" required placeholder="Ej. Javier Ortiz">
+                    </div>
+                    <div class="form-group">
+                        <label>Teléfono</label>
+                        <input type="tel" id="cli-telefono" required placeholder="Ej. 5512345678">
+                    </div>
+                    <button type="submit">Guardar Cliente</button>
+                </form>
+            </div>
+
+            <!-- REGISTRO ATENCIÓN (SERVICIO + VENTA + CITA) -->
+            <div id="form-servicio-section" style="display: none; margin-top: 20px;">
+                <h2>Registrar Visita de: <span id="nombre-cliente-servicio" style="color:var(--text)"></span></h2>
+                <form id="form-servicio">
+                    <input type="hidden" id="serv-cliente-id">
+                    
+                    <div class="form-group">
+                        <label>Fecha de la Visita</label>
+                        <input type="date" id="serv-fecha" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Detalles del Corte / Servicio</label>
+                        <textarea id="serv-detalle" rows="2" required placeholder="Ej. Fade alto con navaja, arreglo de barba larga"></textarea>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Foto del Resultado</label>
+                        <input type="file" id="serv-foto" accept="image/*" required>
+                    </div>
+
+                    <div style="border-top: 1px solid var(--border); margin: 15px 0; padding-top: 15px;">
+                        <h3 style="font-size:1rem; margin:0 0 10px 0; color:var(--accent-green)">🛒 Venta de Producto (Opcional)</h3>
+                        <div class="form-group">
+                            <label>Producto vendido</label>
+                            <input type="text" id="serv-producto" placeholder="Ej. Minoxidil, Pomada Mate, Cera">
+                        </div>
+                        <div class="form-group">
+                            <label>Precio del Producto ($)</label>
+                            <input type="number" id="serv-precio" placeholder="0.00" min="0">
+                        </div>
+                    </div>
+
+                    <div style="border-top: 1px solid var(--border); margin: 15px 0; padding-top: 15px;">
+                        <h3 style="font-size:1rem; margin:0 0 10px 0; color:var(--accent)">📅 Agendar Próxima Cita (Opcional)</h3>
+                        <div class="row-inputs">
+                            <div class="form-group">
+                                <label>Fecha</label>
+                                <input type="date" id="cita-fecha">
+                            </div>
+                            <div class="form-group">
+                                <label>Hora</label>
+                                <input type="time" id="cita-hora">
+                            </div>
+                        </div>
+                    </div>
+
+                    <button type="submit" style="background-color: var(--accent-green); color: white;">Finalizar y Guardar</button>
+                    <button type="button" onclick="cancelarServicio()" style="background: transparent; color: var(--alert); border: none; margin-top: 8px;">Cancelar Transacción</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- PANEL DERECHO: CARTERA -->
+        <div>
+            <input type="text" id="buscador" class="search-bar" placeholder="🔍 Buscar cliente por nombre, teléfono o citas..." oninput="renderClientes()">
+            
+            <div class="client-list" id="lista-clientes"></div>
+        </div>
+    </div>
+</div>
+
+<script>
+    let clientes = JSON.parse(localStorage.getItem('barber_clientes')) || [];
+    document.getElementById('serv-fecha').valueAsDate = new Date();
+
+    // Guardar Cliente
+    document.getElementById('form-cliente').addEventListener('submit', function(e) {
+        e.preventDefault();
+        const nuevoCliente = {
+            id: Date.now(),
+            nombre: document.getElementById('cli-nombre').value,
+            telefono: document.getElementById('cli-telefono').value,
+            proximaCita: null,
+            historial: []
+        };
+        clientes.push(nuevoCliente);
+        guardarDatos();
+        this.reset();
+        renderClientes();
+    });
+
+    // Abrir ventana de atención
+    function abrirHistorialForm(id, nombre) {
+        document.getElementById('serv-cliente-id').value = id;
+        document.getElementById('nombre-cliente-servicio').innerText = nombre;
+        document.getElementById('form-servicio-section').style.display = 'block';
+        document.getElementById('form-cliente-section').style.opacity = '0.2';
+        window.scrollTo({top: 0, behavior: 'smooth'});
+    }
+
+    function cancelarServicio() {
+        document.getElementById('form-servicio').reset();
+        document.getElementById('serv-fecha').valueAsDate = new Date();
+        document.getElementById('form-servicio-section').style.display = 'none';
+        document.getElementById('form-cliente-section').style.opacity = '1';
+    }
+
+    // Registrar todo el servicio
+    document.getElementById('form-servicio').addEventListener('submit', function(e) {
+        e.preventDefault();
+        const clienteId = parseInt(document.getElementById('serv-cliente-id').value);
+        const fecha = document.getElementById('serv-fecha').value;
+        const detalle = document.getElementById('serv-detalle').value;
+        const producto = document.getElementById('serv-producto').value;
+        const precio = document.getElementById('serv-precio').value;
+        const citaFecha = document.getElementById('cita-fecha').value;
+        const citaHora = document.getElementById('cita-hora').value;
+        const fotoArchivo = document.getElementById('serv-foto').files;
+
+        const lector = new FileReader();
+        lector.onloadend = function() {
+            const nuevoServicio = {
+                fecha: fecha,
+                detalle: detalle,
+                producto: producto || null,
+                precio: precio ? parseFloat(precio) : 0,
+                foto: lector.result
+            };
+
+            const clienteIndex = clientes.findIndex(c => c.id === clienteId);
+            if(clienteIndex !== -1) {
+                // Agregar servicio al historial
+                clientes[clienteIndex].historial.unshift(nuevoServicio);
+                
+                // Actualizar o agendar próxima cita
+                if(citaFecha) {
+                    clientes[clienteIndex].proximaCita = { fecha: citaFecha, hora: citaHora || "Sin hora" };
+                }
+
+                guardarDatos();
+                cancelarServicio();
+                renderClientes();
+            }
+        }
+        if(fotoArchivo[0]) {
+            lector.readAsDataURL(fotoArchivo[0]);
+        }
+    });
+
+    function guardarDatos() {
+        localStorage.setItem('barber_clientes', JSON.stringify(clientes));
+    }
+
+    // Formateador de fechas legible
+    function formatearFecha(fechaStr) {
+        if(!fechaStr) return '';
+        const opciones = { year: 'numeric', month: 'short', day: 'numeric', timeZone: 'UTC' };
+        return new Date(fechaStr).toLocaleDateString('es-ES', opciones);
+    }
+
+    // Verificar si la cita es hoy
+    function esHoy(fechaStr) {
+        const hoy = new Date().toISOString().split('T')[0];
+        return hoy === fechaStr;
+    }
+
+    // Renderizar clientes en pantalla
+    function renderClientes() {
+        const buscador = document.getElementById('buscador').value.toLowerCase();
+        const lista = document.getElementById('lista-clientes');
+        lista.innerHTML = '';
+
+        const clientesFiltrados = clientes.filter(c => 
+            c.nombre.toLowerCase().includes(buscador) || 
+            c.telefono.includes(buscador)
+        );
+
+        if(clientesFiltrados.length === 0) {
+            lista.innerHTML = '<p style="color: var(--text-muted); text-align:center;">No se encontraron barber-clientes.</p>';
+            return;
+        }
+
+        clientesFiltrados.forEach(c => {
+            // Manejo de Citas
+            let citaHTML = '<span class="appointment-tag">📅 Sin cita agendada</span>';
+            if(c.proximaCita) {
+                const claseHoy = esHoy(c.proximaCita.fecha) ? 'today' : '';
+                const textoCita = esHoy(c.proximaCita.fecha) ? '🚨 ¡CITA HOY!' : '📅 Próxima cita:';
+                citaHTML = `<span class="appointment-tag ${claseHoy}">${textoCita} ${formatearFecha(c.proximaCita.fecha)} a las ${c.proximaCita.hora} hs</span>`;
+            }
+
+            // Manejo de Historial
+            let historialHTML = '';
+            if(c.historial.length === 0) {
+                historialHTML = '<p style="color: var(--text-muted); font-size: 0.85rem; margin:0;">Este cliente no tiene cortes registrados.</p>';
+            } else {
+                historialHTML = '<div class="history-grid">';
+                c.historial.forEach(s => {
+                    const infoProducto = s.producto ? `<div class="service-product">🛍️ ${s.producto} ($${s.precio})</div>` : '';
+                    historialHTML += `
+                        <div class="history-item">
+                            <img src="${s.foto}" alt="Corte Barbería">
+                            <div class="service-date">${formatearFecha(s.fecha)}</div>
+                            <div class="service-desc">${s.detalle}</div>
+                            ${infoProducto}
+                        </div>
+                    `;
+                });
+                historialHTML += '</div>';
+            }
+
+            const tarjeta = document.createElement('div');
+            tarjeta.className = 'client-card';
+            tarjeta.innerHTML = `
+                <div class="client-header">
+                    <div>
+                        <div class="client-name">${c.nombre}</div>
+                        <div class="client-phone">📱 Tel: ${c.telefono}</div>
+                        <div>${citaHTML}</div>
+                    </div>
+                    <button class="btn-add-service" onclick="abrirHistorialForm(${c.id}, '${c.nombre}')">⚡ Registrar Visita</button>
+                </div>
+                <div class="history-title">Historial de Looks y Compras:</div>
+                ${historialHTML}
+            `;
+            lista.appendChild(tarjeta);
+        });
+    }
+
+    renderClientes();
+</script>
+
+</body>
+</html>
